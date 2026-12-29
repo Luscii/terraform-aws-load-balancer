@@ -62,7 +62,7 @@ It needs Terraform 1.3 and version 4.9 of the AWS provider, or later.
 | `create_access_logs_bucket` | `true` by default, but only used with `enable_access_logs`. |
 | `access_logs_bucket_name` | An existing bucket. Only used with `create_access_logs_bucket = false`. |
 | `access_logs_prefix` | A folder in the bucket. |
-| `access_logs_bucket_config` | Name and encryption of the module's own bucket. |
+| `access_logs_bucket_config` | The name of the module's own bucket: `{ name = "logs" }`. Leave the encryption fields out. |
 | `use_legacy_access_log_principal` | Leave it `false`: AWS advises against the old form. |
 
 Outputs: `arn` for listeners, `dns_name` and `zone_id` for a DNS record, `arn_suffix` for
@@ -77,7 +77,8 @@ CloudWatch metrics, `id`, and `access_logs_bucket_arn`, `access_logs_bucket_id` 
 3. **An existing bucket without a policy.** The module only sets a policy on a bucket
    that it makes. For your own bucket, use the output `access_logs_bucket_policy`, and
    apply it before the logs are turned on, or AWS refuses them.
-4. **KMS for the access logs.** AWS only supports `AES256` (SSE-S3) for these logs.
+4. **KMS for the access logs.** AWS only supports `AES256` (SSE-S3) for these logs. The
+   module refuses anything else for its own bucket, but can't check an existing one.
 5. **A name over 32 characters.** The module shortens it and adds a hash. The bucket's
    name gets the same limit. Changing the name of a load balancer replaces it.
 6. **Access logs that pile up.** The module sets no expiry on its bucket. Add an
