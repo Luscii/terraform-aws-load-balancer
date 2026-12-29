@@ -23,4 +23,7 @@ resource "aws_lb" "this" {
   }
 
   tags = module.label.tags
+
+  # AWS checks that it may write to the bucket when it turns the logs on.
+  depends_on = [aws_s3_bucket_policy.access_logs]
 }

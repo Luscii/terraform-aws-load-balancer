@@ -102,17 +102,23 @@ variable "access_logs_bucket_config" {
   type = object({
     name              = optional(string)
     kms_master_key_id = optional(string)
-    sse_algorithm     = optional(string, "aws:kms")
+    sse_algorithm     = optional(string, "AES256")
   })
   description = <<-EOT
     Configuration for the S3 bucket for access logs.
     The name is used to generate the bucket name.
-    The KMS master key ID and SSE algorithm are used for server-side encryption.
+    AWS only supports AES256 (SSE-S3) for load balancer logs, so leave the KMS
+    master key ID and the SSE algorithm out.
   EOT
   default = {
     name              = "access-logs"
     kms_master_key_id = null
     sse_algorithm     = "AES256"
+  }
+
+  validation {
+    condition     = var.access_logs_bucket_config.kms_master_key_id == null && var.access_logs_bucket_config.sse_algorithm == "AES256"
+    error_message = "Load balancer logs only support AES256 (SSE-S3): leave out kms_master_key_id, and sse_algorithm unless it is AES256."
   }
 }
 

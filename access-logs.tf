@@ -81,7 +81,7 @@ data "aws_iam_policy_document" "access_logs" {
 
     resources = [
       join("/", compact([
-        local.access_logs_bucket,
+        "arn:${data.aws_partition.current.partition}:s3:::${coalesce(local.access_logs_bucket, "no-bucket")}",
         var.access_logs_prefix,
         "AWSLogs",
         data.aws_caller_identity.current.account_id,
