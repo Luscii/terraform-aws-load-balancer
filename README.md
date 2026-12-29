@@ -1,16 +1,34 @@
-# terraform-module-template
+# Application Load Balancer
 
-Template for creating Terraform modules
+Makes an AWS Application Load Balancer, a listener that redirects HTTP to HTTPS, and
+optionally a bucket for the access logs. You make the HTTPS listener yourself.
 
-## Examples
+[`skill/SKILL.md`](skill/SKILL.md) has a full example and the mistakes to look for. It
+is written for AI assistants, but reads just as well for people.
 
-```tf
+## Example
 
-module "this" {
-  source = ""
+```hcl
+module "load_balancer" {
+  source = "git::https://github.com/Luscii/terraform-aws-load-balancer?ref=0.2.0"
+
+  name                = "orders"
+  context             = module.label.context
+  subnet_ids          = var.public_subnet_ids
+  security_groups_ids = [aws_security_group.load_balancer.id]
 }
-
 ```
+
+From 0.2.0 on, every release is also published to our private Terraform registry:
+
+```hcl
+source  = "registry.connectstudios.com/luscii/load-balancer/aws"
+version = "~> 0.2.0"
+```
+
+`terraform init` then needs a login to the registry:
+[on your own machine or in GitHub Actions](https://github.com/OmronHealthCare-OHI/terraform-credentials-registry#readme).
+A published version can't be changed or removed, so to correct one, release a new one.
 
 ## Configuration
 
