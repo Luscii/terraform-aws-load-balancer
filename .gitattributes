@@ -1,0 +1,4 @@
+# Who uses the module doesn't need these. They are left out of what we publish to
+# the registry, and out of GitHub's archives.
+/.github export-ignore
+/tests export-ignore
