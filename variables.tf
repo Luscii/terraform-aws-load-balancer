@@ -102,12 +102,14 @@ variable "access_logs_bucket_config" {
   type = object({
     name              = optional(string)
     kms_master_key_id = optional(string)
-    sse_algorithm     = optional(string, "aws:kms")
+    sse_algorithm     = optional(string, "AES256")
   })
   description = <<-EOT
     Configuration for the S3 bucket for access logs.
     The name is used to generate the bucket name.
     The KMS master key ID and SSE algorithm are used for server-side encryption.
+    Keep the SSE algorithm at AES256 for load balancer logs: AWS supports no
+    other encryption for them.
   EOT
   default = {
     name              = "access-logs"
