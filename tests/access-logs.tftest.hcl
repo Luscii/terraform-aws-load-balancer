@@ -50,6 +50,28 @@ run "own_bucket_uses_the_supported_encryption" {
   }
 }
 
+run "refuses_a_kms_key" {
+  command = plan
+
+  variables {
+    enable_access_logs        = true
+    access_logs_bucket_config = { name = "logs", kms_master_key_id = "alias/logs" }
+  }
+
+  expect_failures = [var.access_logs_bucket_config]
+}
+
+run "refuses_kms_encryption" {
+  command = plan
+
+  variables {
+    enable_access_logs        = true
+    access_logs_bucket_config = { name = "logs", sse_algorithm = "aws:kms" }
+  }
+
+  expect_failures = [var.access_logs_bucket_config]
+}
+
 run "no_access_logs" {
   command = plan
 
